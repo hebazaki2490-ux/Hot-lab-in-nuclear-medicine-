@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Hot Lab in Nuclear Medicine</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a1628;--teal:#0e7490;--teal-light:#22d3ee;--red:#ef4444;--green:#10b981;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--navy);min-height:100vh;overflow-x:hidden;padding-bottom:80px;}
+.bg-orbs{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.18;animation:drift 12s ease-in-out infinite alternate;}
+.orb1{width:500px;height:500px;background:#0e7490;top:-100px;left:-100px;}
+.orb2{width:400px;height:400px;background:#0f766e;top:40%;right:-80px;animation-delay:3s;}
+.orb3{width:300px;height:300px;background:#1d4ed8;bottom:10%;left:20%;animation-delay:6s;}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(30px,40px) scale(1.08)}}
+.sticky{position:fixed;top:0;left:0;right:0;z-index:999;background:rgba(10,22,40,.92);backdrop-filter:blur(16px);border-bottom:1px solid rgba(14,116,144,.3);padding:10px 20px;}
+.sticky-inner{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.pill{padding:5px 14px;border-radius:20px;font-size:.8em;font-weight:600;white-space:nowrap;}
+.pill-q{background:rgba(255,255,255,.1);color:#e2e8f0;border:1px solid rgba(255,255,255,.2);}
+.pill-c{background:rgba(16,185,129,.2);color:#6ee7b7;border:1px solid #10b981;}
+.pill-w{background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid #ef4444;}
+.pill-p{background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid #f59e0b;}
+.prog-wrap{flex:1;background:rgba(255,255,255,.1);border-radius:8px;height:6px;min-width:60px;overflow:hidden;}
+.prog-fill{background:linear-gradient(90deg,var(--teal),var(--teal-light));height:100%;border-radius:8px;transition:width .5s;}
+#startScreen{position:relative;z-index:1;max-width:700px;margin:60px auto 0;padding:20px;}
+.start-card{background:rgba(255,255,255,.05);backdrop-filter:blur(20px);border:1px solid rgba(14,116,144,.4);border-radius:24px;padding:44px 40px;box-shadow:0 40px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);}
+.cross-icon{font-size:3.5em;display:block;text-align:center;margin-bottom:14px;animation:pulse-icon 3s ease-in-out infinite;}
+@keyframes pulse-icon{0%,100%{transform:scale(1);filter:drop-shadow(0 0 15px rgba(34,211,238,.4))}50%{transform:scale(1.06);filter:drop-shadow(0 0 30px rgba(34,211,238,.8))}}
+.start-card h1{font-family:'Playfair Display',serif;font-size:2.2em;font-weight:900;color:#fff;text-align:center;margin-bottom:6px;}
+.subtitle{text-align:center;color:var(--teal-light);font-size:.95em;margin-bottom:4px;opacity:.85;}
+.by-line{text-align:center;color:#94a3b8;font-size:.9em;margin-bottom:26px;letter-spacing:.04em;}
+.by-line span{color:var(--teal-light);font-weight:700;}
+.section-label{color:#94a3b8;font-size:.8em;font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;}
+.filter-group{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;}
+.filter-btn{padding:7px 16px;border-radius:20px;cursor:pointer;font-size:.85em;font-weight:500;transition:all .2s;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:#94a3b8;font-family:'DM Sans',sans-serif;}
+.filter-btn:hover{border-color:var(--teal-light);color:var(--teal-light);background:rgba(34,211,238,.08);}
+.filter-btn.active{background:linear-gradient(135deg,rgba(14,116,144,.5),rgba(34,211,238,.2));border-color:var(--teal-light);color:var(--teal-light);box-shadow:0 0 14px rgba(34,211,238,.2);}
+.start-info{color:#64748b;font-size:.9em;text-align:center;margin-bottom:22px;}
+.start-info span{color:var(--teal-light);font-weight:700;}
+.btn-start{width:100%;padding:16px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;font-size:1.1em;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .25s;box-shadow:0 8px 30px rgba(14,116,144,.5);}
+.btn-start:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(14,116,144,.6);}
+#quizWrapper{display:none;padding-top:75px;position:relative;z-index:1;}
+.sec-hdr{max-width:860px;margin:30px auto 4px;padding:0 18px;display:flex;align-items:center;gap:14px;}
+.sec-hdr .line{flex:1;height:1px;background:linear-gradient(90deg,rgba(14,116,144,.5),transparent);}
+.sec-hdr .line.r{background:linear-gradient(270deg,rgba(14,116,144,.5),transparent);}
+.sec-hdr .lbl{color:var(--teal-light);font-size:.78em;font-weight:700;text-transform:uppercase;letter-spacing:.1em;white-space:nowrap;background:rgba(14,116,144,.2);border:1px solid rgba(14,116,144,.4);padding:4px 14px;border-radius:20px;}
+.q-card{max-width:860px;margin:16px auto;padding:26px 30px;background:rgba(255,255,255,.97);border-radius:20px;box-shadow:0 8px 40px rgba(0,0,0,.3);border-left:5px solid rgba(14,116,144,.3);transition:border-color .35s;animation:slideIn .3s ease both;}
+@keyframes slideIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.q-card.answered-correct{border-left-color:var(--green);}
+.q-card.answered-wrong{border-left-color:var(--red);}
+.q-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.q-num{background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;min-width:36px;height:36px;padding:0 10px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85em;flex-shrink:0;}
+.cat-tag{background:linear-gradient(135deg,#0e7490,#0891b2);color:#fff;padding:3px 12px;border-radius:20px;font-size:.72em;font-weight:600;}
+.type-tag{background:#f1f5f9;color:#475569;padding:3px 12px;border-radius:20px;font-size:.72em;font-weight:600;border:1px solid #cbd5e1;}
+.q-img{max-width:100%;border-radius:12px;margin-bottom:14px;border:1px solid #e2e8f0;display:block}
+.q-text{font-size:1.05em;font-weight:600;color:#0f172a;line-height:1.6;margin-bottom:16px;}
+.opts{display:flex;flex-direction:column;gap:9px;}
+.opt{padding:12px 18px;border:2px solid #e2e8f0;border-radius:12px;cursor:pointer;font-size:.95em;text-align:left;background:#fff;color:#334155;transition:all .18s;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:10px;}
+.opt::before{content:attr(data-letter);width:28px;height:28px;border-radius:50%;background:#f1f5f9;border:2px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:.8em;font-weight:700;color:#64748b;flex-shrink:0;transition:all .18s;}
+.opt:hover:not(:disabled){border-color:var(--teal);background:#f0fdfa;transform:translateX(5px);}
+.opt:hover:not(:disabled)::before{background:var(--teal);border-color:var(--teal);color:#fff;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#065f46;font-weight:600;}
+.opt.correct::before{background:var(--green);border-color:var(--green);color:#fff;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#7f1d1d;}
+.opt.wrong::before{background:var(--red);border-color:var(--red);color:#fff;}
+.opt:disabled{cursor:default;}
+.q-feedback{margin-top:14px;padding:12px 16px;border-radius:12px;font-size:.88em;line-height:1.7;display:none;}
+.q-feedback.correct{background:#f0fdf4;border-left:4px solid var(--green);color:#065f46;}
+.q-feedback.wrong{background:#fef2f2;border-left:4px solid var(--red);color:#7f1d1d;}
+.submit-wrap{max-width:860px;margin:26px auto;text-align:center;padding:0 20px;}
+.btn-submit{padding:16px 70px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;font-size:1.1em;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;box-shadow:0 8px 30px rgba(14,116,144,.5);}
+.btn-submit:hover{transform:translateY(-3px);}
+.btn-submit:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+#resultsBox{max-width:860px;margin:24px auto;padding:40px;background:rgba(255,255,255,.97);border-radius:24px;text-align:center;display:none;box-shadow:0 30px 80px rgba(0,0,0,.4);}
+#resultsBox h2{font-family:'Playfair Display',serif;color:var(--navy);font-size:2em;margin-bottom:8px;}
+.score-ring{width:160px;height:160px;margin:20px auto;position:relative;}
+.score-ring svg{transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:#e2e8f0;stroke-width:12;}
+.ring-fg{fill:none;stroke:url(#rg);stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1);}
+.score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.score-center .big{font-size:2.4em;font-weight:900;color:var(--navy);font-family:'Playfair Display',serif;}
+.score-center .small{font-size:.8em;color:#64748b;}
+.result-msg{font-size:1.05em;color:#475569;margin:10px 0 24px;}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;}
+.stat-card{border-radius:16px;padding:16px 10px;}
+.stat-card.c{background:#f0fdf4;border:2px solid #10b981;}
+.stat-card.w{background:#fef2f2;border:2px solid #ef4444;}
+.stat-card.p{background:#fffbeb;border:2px solid #f59e0b;}
+.stat-card .num{font-size:2em;font-weight:900;font-family:'Playfair Display',serif;}
+.stat-card.c .num{color:#10b981;}.stat-card.w .num{color:#ef4444;}.stat-card.p .num{color:#f59e0b;}
+.stat-card .lbl{font-size:.8em;color:#64748b;margin-top:4px;}
+.btn-re,.btn-home{width:100%;padding:14px;border:none;border-radius:14px;font-size:1.05em;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;margin-bottom:10px;transition:all .2s;}
+.btn-re{background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;}
+.btn-home{background:#f1f5f9;color:#475569;}
+.btn-re:hover{transform:translateY(-2px);}.btn-home:hover{background:#e2e8f0;}
+.review-section{text-align:left;margin-top:24px;}
+.review-section h3{color:var(--navy);font-size:1.1em;margin-bottom:14px;font-family:'Playfair Display',serif;}
+.rev-item{padding:14px 16px;border-radius:12px;margin-bottom:10px;font-size:.88em;line-height:1.6;}
+.rev-item.wrong{background:#fef2f2;border-left:4px solid var(--red);}
+.rev-item .rt{font-weight:700;margin-bottom:5px;color:#1e293b;}
+.rev-item .exp{color:#64748b;font-size:.9em;margin-top:5px;}
+@media(max-width:600px){.start-card{padding:28px 20px}.start-card h1{font-size:1.7em}.q-card{padding:18px 14px;margin:12px 10px}#resultsBox{padding:24px 16px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg-orbs"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+
+<div class="sticky" id="stickyBar" style="display:none">
+  <div class="sticky-inner">
+    <div class="pill pill-q" id="sNum">0/0</div>
+    <div class="pill pill-c" id="sC">✅ 0</div>
+    <div class="pill pill-w" id="sW">❌ 0</div>
+    <div class="pill pill-p" id="sP">📊 0%</div>
+    <div class="prog-wrap"><div class="prog-fill" id="sFill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div id="startScreen">
+  <div class="start-card">
+    <span class="cross-icon">☢️</span>
+    <h1>The Hot Lab in Nuclear Medicine</h1>
+    <p class="subtitle">Hot Lab · Dose Calibrator · Generators · Radiation Protection · Organization &amp; Components</p>
+    <p class="by-line">By <span>Heba</span></p>
+    <p class="section-label">اختر القسم</p>
+    <div class="filter-group" id="catGroup"></div>
+    <p class="start-info">عدد الأسئلة: <span id="qCount">0</span></p>
+    <button class="btn-start" onclick="startQuiz()">ابدأ الاختبار ▶</button>
+  </div>
+</div>
+
+<div id="quizWrapper">
+  <div id="cardsContainer"></div>
+  <div class="submit-wrap">
+    <button class="btn-submit" id="submitBtn" onclick="showResults()" disabled>عرض النتيجة 🎯</button>
+  </div>
+  <div id="resultsBox">
+    <h2>🎉 انتهى الاختبار!</h2>
+    <div class="score-ring">
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        <defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#0e7490"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient></defs>
+        <circle class="ring-bg" cx="80" cy="80" r="64"/>
+        <circle class="ring-fg" id="ringFg" cx="80" cy="80" r="64" stroke-dasharray="402" stroke-dashoffset="402"/>
+      </svg>
+      <div class="score-center"><span class="big" id="rScore">0</span><span class="small">من <span id="rTotal">0</span></span></div>
+    </div>
+    <div class="result-msg" id="rMsg"></div>
+    <div class="stats-grid">
+      <div class="stat-card c"><div class="num" id="rC">0</div><div class="lbl">✅ صح</div></div>
+      <div class="stat-card w"><div class="num" id="rW">0</div><div class="lbl">❌ غلط</div></div>
+      <div class="stat-card p"><div class="num" id="rP">0%</div><div class="lbl">📊 النسبة</div></div>
+    </div>
+    <button class="btn-re" onclick="startQuiz()">🔄 إعادة الاختبار</button>
+    <button class="btn-home" onclick="goHome()">🏠 الرئيسية</button>
+    <div class="review-section" id="reviewDiv"></div>
+  </div>
+</div>
+
+<script>
+const L=['A','B','C','D'];
+const CATS={"mcq": "📝 Multiple Choice", "tf": "✔️ True / False", "match": "🔗 Matching"};
+const ALL_ORDER=["mcq", "tf", "match"];
+const PFX={"mcq":"Q","tf":"T/F ","match":"Match "};
+const TYPELBL={"mcq":"MCQ","tf":"True / False","match":"Matching"};
+const ALL=[
+{"cat":"mcq","n":1,"q":"The hot lab is a controlled area where radiopharmaceuticals are:","opts":["received, stored, prepared, assayed and dispensed","only imaged and reported","only injected into patients","only discarded as waste"],"c":0,"exp":"المعمل الساخن منطقة مُتحكَّم فيها بيتم فيها استلام وتخزين وتحضير وقياس (assay) وصرف الـ radiopharmaceuticals."},
+{"cat":"mcq","n":2,"q":"Another name for the hot lab is:","opts":["The waiting room","The radiopharmacy","The imaging suite","The waste store"],"c":1,"exp":"المعمل الساخن اسمه كمان الـ radiopharmacy."},
+{"cat":"mcq","n":3,"q":"The hot lab handles unsealed radioactive sources, which makes it the area with:","opts":["the lowest contamination risk in the department","no contamination risk","the highest contamination risk in the department","a contamination risk for patients only"],"c":2,"exp":"لأنه بيتعامل مع unsealed radioactive sources، فهو أعلى منطقة في خطر التلوث (contamination) في القسم."},
+{"cat":"mcq","n":4,"q":"The hot lab is run by:","opts":["receptionists and administrative staff","patients' families","any member of the department","nuclear medicine technologists, radiopharmacists and physicists"],"c":3,"exp":"بيشغّله nuclear medicine technologists وradiopharmacists وphysicists."},
+{"cat":"mcq","n":5,"q":"Access to the hot lab is restricted to:","opts":["all department staff","trained, authorized staff","patients and companions","anyone wearing a lab coat"],"c":1,"exp":"الدخول مقصور على الموظفين المدرَّبين والمصرّح لهم (trained, authorized staff) بس."},
+{"cat":"mcq","n":6,"q":"The FIRST step in the nuclear medicine workflow is to:","opts":["receive radioactive shipments and generators","inject the patient","quality-control the product","manage waste and records"],"c":0,"exp":"أول خطوة في سير العمل: استلام الشحنات المشعة والـ generators."},
+{"cat":"mcq","n":7,"q":"Step 2 in the workflow is:","opts":["receive shipments","assay and dispense the patient dose","prepare kits and elute the generator","inject and image"],"c":2,"exp":"الخطوة 2: تحضير الـ kits وعمل elution للـ generator."},
+{"cat":"mcq","n":8,"q":"Step 3 in the workflow is:","opts":["receive shipments","inject, image and manage waste","prepare kits","quality-control the product"],"c":3,"exp":"الخطوة 3: عمل quality control للمنتج."},
+{"cat":"mcq","n":9,"q":"Step 4 in the workflow is:","opts":["assay and dispense the patient dose","quality-control the product","receive generators","manage records"],"c":0,"exp":"الخطوة 4: قياس (assay) الجرعة وصرفها للمريض."},
+{"cat":"mcq","n":10,"q":"The LAST step in the workflow is:","opts":["receive generators","elute the generator","assay the dose","inject, image, then manage waste and records"],"c":3,"exp":"آخر خطوة (5): الحقن والتصوير، وبعدها إدارة النفايات والسجلات."},
+{"cat":"mcq","n":11,"q":"The hot lab should be located in:","opts":["a room opening directly onto the waiting area","a shared public corridor","a separate, lockable room away from waiting areas and public corridors","an open unlocked area"],"c":2,"exp":"الوضع الصح: غرفة منفصلة بتتقفل بعيد عن مناطق الانتظار والممرات العامة."},
+{"cat":"mcq","n":12,"q":"The zoned flow of the hot lab includes:","opts":["waiting, injection, imaging and discharge","receiving, preparation, dispensing and waste storage","reception, cafeteria, parking and archive","imaging, reporting, library and storage"],"c":1,"exp":"الـ flow المقسّم لمناطق (zoned) بيشمل: receiving وpreparation وdispensing وwaste storage."},
+{"cat":"mcq","n":13,"q":"Floors and benches in the hot lab should be:","opts":["porous and carpeted","rough and textured","smooth, non-porous and easily decontaminated","wooden and untreated"],"c":2,"exp":"الأرضيات والأسطح لازم تكون smooth وnon-porous وسهل عمل decontamination ليها."},
+{"cat":"mcq","n":14,"q":"The ventilation of the hot lab should be:","opts":["positive-pressure only","natural window ventilation only","absent","negative-pressure, with a fume hood or laminar flow cabinet"],"c":3,"exp":"التهوية negative-pressure مع fume hood أو laminar flow cabinet، وفيه حوض مخصص (dedicated sink)."},
+{"cat":"mcq","n":15,"q":"Which warning sign is placed at the hot lab entrances?","opts":["The radiation trefoil","A green cross","A fire-exit sign only","A no-smoking sign only"],"c":0,"exp":"بتتحط علامة التحذير الـ trefoil على المداخل."},
+{"cat":"mcq","n":16,"q":"Which principle means minimizing exposure duration and rehearsing procedures?","opts":["Distance","Time","Shielding","Containment"],"c":1,"exp":"الـ Time معناه تقليل مدة التعرض وعمل تدريب على الإجراءات قبل التنفيذ."},
+{"cat":"mcq","n":17,"q":"Exposure falls with the ______ of the distance.","opts":["cube","square","square root","double"],"c":1,"exp":"التعرض بيقل بمربع المسافة (square of distance)."},
+{"cat":"mcq","n":18,"q":"Tongs and forceps mainly apply the principle of:","opts":["Time","Shielding","Containment","Distance"],"c":3,"exp":"الـ tongs والـ forceps بيزوّدوا المسافة، فهم تطبيق لمبدأ Distance."},
+{"cat":"mcq","n":19,"q":"Gamma emitters are shielded with:","opts":["lead or tungsten","plastic or acrylic","paper","water only"],"c":0,"exp":"الـ gamma emitters بتتدرّع بـ lead أو tungsten."},
+{"cat":"mcq","n":20,"q":"Beta emitters are shielded with:","opts":["lead or tungsten","lead glass only","plastic or acrylic","no shielding"],"c":2,"exp":"الـ beta emitters بتتدرّع بـ plastic أو acrylic."},
+{"cat":"mcq","n":21,"q":"Working over absorbent trays serves to:","opts":["increase distance","shield gamma rays","shorten exposure time","confine contamination"],"c":3,"exp":"الشغل فوق absorbent trays بيحصر التلوث (confine contamination) — ده مبدأ Containment."},
+{"cat":"mcq","n":22,"q":"ALARA stands for:","opts":["As Long As Radiation Allows","As Low As Reasonably Achievable","Always Limit All Radiation Activity","As Low As Radiation Allows"],"c":1,"exp":"ALARA = As Low As Reasonably Achievable، يعني نخلّي الجرعات أقل ما يمكن بشكل معقول."},
+{"cat":"mcq","n":23,"q":"The ICRP occupational dose limit is:","opts":["50 mSv/year averaged over 5 years, max 20 mSv in any one year","1 mSv/year averaged over 5 years","20 mSv/year averaged over 5 years, max 50 mSv in any one year","500 mSv/year averaged over 5 years"],"c":2,"exp":"حد الـ ICRP المهني: 20 mSv/year بمتوسط 5 سنين، وبحد أقصى 50 mSv في أي سنة."},
+{"cat":"mcq","n":24,"q":"The occupational limit for the lens of the eye is:","opts":["20 mSv/year","50 mSv/year","500 mSv/year","1 mSv/year"],"c":0,"exp":"حد عدسة العين (lens of eye): 20 mSv/year."},
+{"cat":"mcq","n":25,"q":"The occupational limit for the extremities is:","opts":["20 mSv/year","500 mSv/year","50 mSv/year","1 mSv/year"],"c":1,"exp":"حد الأطراف (extremities): 500 mSv/year."},
+{"cat":"mcq","n":26,"q":"The public dose limit is:","opts":["1 mSv/year","20 mSv/year","50 mSv/year","500 mSv/year"],"c":0,"exp":"حد الجمهور (public limit): 1 mSv/year."},
+{"cat":"mcq","n":27,"q":"For a pregnant worker, the limit to the fetus for the remainder of pregnancy is:","opts":["20 mSv","50 mSv","1 mSv","500 mSv"],"c":2,"exp":"العاملة الحامل: 1 mSv للجنين لباقي فترة الحمل."},
+{"cat":"mcq","n":28,"q":"The dose calibrator is also called the:","opts":["survey meter","wipe-test counter","dosimeter","activity meter"],"c":3,"exp":"الـ dose calibrator اسمه كمان activity meter."},
+{"cat":"mcq","n":29,"q":"The bench shield listed among essential hot lab equipment is the:","opts":["lead apron","L-block","tungsten ring","acrylic sheet"],"c":1,"exp":"الـ bench shield المذكور هو الـ L-block."},
+{"cat":"mcq","n":30,"q":"Which instrument is listed for counting wipe tests?","opts":["Dose calibrator","Laminar flow cabinet","Radionuclide generator","Wipe-test counter"],"c":3,"exp":"الـ wipe-test counter هو الجهاز المخصص لعدّ عينات الـ wipe tests."},
+{"cat":"mcq","n":31,"q":"Which of the following is listed among essential equipment?","opts":["Cyclotron","MRI scanner","Remote tongs","Linear accelerator"],"c":2,"exp":"الـ remote tongs من المعدات الأساسية المذكورة في الملف."},
+{"cat":"mcq","n":32,"q":"The dose calibrator is a:","opts":["well-type ionization chamber filled with pressurized gas","scintillation crystal detector","Geiger-Müller tube","film badge"],"c":0,"exp":"الـ dose calibrator عبارة عن well-type ionization chamber مليانة بغاز مضغوط (pressurized gas)."},
+{"cat":"mcq","n":33,"q":"The dose calibrator measures activity in:","opts":["mSv or Sv","MBq or mCi","µg/mL","kBq/MBq only"],"c":1,"exp":"بيقيس نشاط الـ vials والـ syringes بوحدة MBq أو mCi."},
+{"cat":"mcq","n":34,"q":"Before measuring, the operator must correctly select:","opts":["the patient's weight","the room temperature","the isotope-specific calibration factor","the shielding thickness"],"c":2,"exp":"لازم نختار الـ isotope-specific calibration factor الصح قبل القياس."},
+{"cat":"mcq","n":35,"q":"Which factors affect the dose calibrator reading?","opts":["Time of day only","The colour of the vial","The patient's age only","Geometry and container type"],"c":3,"exp":"الـ geometry ونوع الـ container بيأثروا على القراءة."},
+{"cat":"mcq","n":36,"q":"Which doses must be assayed before injection?","opts":["Every patient dose","Only therapy doses","Only PET doses","Only doses prepared from kits"],"c":0,"exp":"كل جرعة مريض لازم تتقاس (assayed) قبل الحقن."},
+{"cat":"mcq","n":37,"q":"The constancy test is performed:","opts":["annually","quarterly","at installation only","daily, using a long-lived reference source"],"c":3,"exp":"الـ constancy بتتعمل يوميًا باستخدام مصدر مرجعي long-lived (reference source)."},
+{"cat":"mcq","n":38,"q":"An example of the reference source used for constancy is:","opts":["Cs-137","Tc-99m","F-18","Ga-68"],"c":0,"exp":"المثال المذكور للمصدر المرجعي هو Cs-137."},
+{"cat":"mcq","n":39,"q":"The background check is performed:","opts":["annually","quarterly","daily","after repair only"],"c":2,"exp":"الـ background check بتتعمل يوميًا."},
+{"cat":"mcq","n":40,"q":"The accuracy test is performed:","opts":["daily","at installation and annually","at installation and quarterly","after repair or relocation only"],"c":1,"exp":"الـ accuracy بتتعمل عند التركيب (installation) وسنويًا."},
+{"cat":"mcq","n":41,"q":"The linearity test is performed:","opts":["at installation and quarterly","daily","at installation and annually","weekly"],"c":0,"exp":"الـ linearity بتتعمل عند التركيب (installation) وكل ربع سنة (quarterly)."},
+{"cat":"mcq","n":42,"q":"The geometry test is performed:","opts":["daily","quarterly","at installation and after repair or relocation","annually"],"c":2,"exp":"الـ geometry بتتعمل عند التركيب وبعد الإصلاح أو النقل (repair or relocation)."},
+{"cat":"mcq","n":43,"q":"The most common shielding material for gamma emitters (Tc-99m, I-131) is:","opts":["Tungsten","Lead","Plastic","Acrylic"],"c":1,"exp":"الـ lead هو الأكثر استخدامًا لتدريع الـ gamma emitters زي Tc-99m وI-131."},
+{"cat":"mcq","n":44,"q":"Compared with lead, tungsten is:","opts":["less dense, needing thicker shields","equal in density","used only for viewing windows","denser, allowing thinner shields"],"c":3,"exp":"الـ tungsten أكثف (denser) من الـ lead، فبيدّي shields أرفع."},
+{"cat":"mcq","n":45,"q":"Tungsten shields are used for:","opts":["viewing windows","beta emitters only","waste bins only","syringes and PET"],"c":3,"exp":"الـ tungsten بيُستخدم في الـ syringes وفي الـ PET."},
+{"cat":"mcq","n":46,"q":"Viewing windows are made of:","opts":["lead glass or leaded acrylic","ordinary glass","tungsten sheets","plain plastic film"],"c":0,"exp":"شبابيك المراقبة بتتعمل من lead glass أو leaded acrylic."},
+{"cat":"mcq","n":47,"q":"For high-energy beta emitters the shielding order is:","opts":["lead first, then plastic","lead only","plastic first, then lead","plastic only"],"c":2,"exp":"في الـ high-energy beta emitters: بنبدأ بـ plastic وبعدين lead."},
+{"cat":"mcq","n":48,"q":"Using plastic first, then lead, for high-energy beta emitters limits:","opts":["contamination","bremsstrahlung","radioactive decay","pH changes"],"c":1,"exp":"ترتيب plastic ثم lead بيقلّل الـ bremsstrahlung."},
+{"cat":"mcq","n":49,"q":"The 511 keV annihilation photons from PET need:","opts":["thinner shielding","no shielding","plastic shielding only","much thicker shielding"],"c":3,"exp":"فوتونات الـ annihilation photons 511 keV في الـ PET محتاجة تدريع أسمك بكتير."},
+{"cat":"mcq","n":50,"q":"The half-life of Mo-99 is:","opts":["66 h","6 h","110 min","73 h"],"c":0,"exp":"الـ half-life بتاع Mo-99 هو 66 h."},
+{"cat":"mcq","n":51,"q":"The half-life of Tc-99m is:","opts":["66 h","6 h","68 min","8 d"],"c":1,"exp":"الـ half-life بتاع Tc-99m هو 6 h."},
+{"cat":"mcq","n":52,"q":"In the generator, Mo-99 is the ______ and Tc-99m is the ______.","opts":["daughter; parent","product; reagent","parent; daughter","kit; eluate"],"c":2,"exp":"الـ Mo-99 هو الـ parent والـ Tc-99m هو الـ daughter."},
+{"cat":"mcq","n":53,"q":"Mo-99 is adsorbed on:","opts":["a lead column","a tungsten column","a plastic strip","an alumina column"],"c":3,"exp":"الـ Mo-99 بيكون adsorbed على alumina column."},
+{"cat":"mcq","n":54,"q":"Saline elution of the generator yields:","opts":["Mo-99 solution","stannous chloride","sodium pertechnetate (Na-99mTcO4)","sodium iodide"],"c":2,"exp":"الـ saline elution بيطلّع sodium pertechnetate (Na-99mTcO4)."},
+{"cat":"mcq","n":55,"q":"Maximum Tc-99m is reached about ______ after the last elution (transient equilibrium).","opts":["6 h","23 h","66 h","2 h"],"c":1,"exp":"في الـ transient equilibrium بيوصل الـ Tc-99m لأقصى قيمة بعد حوالي 23 h من آخر elution."},
+{"cat":"mcq","n":56,"q":"The generator is a:","opts":["shielded, sterile, closed system","open, non-sterile system","unshielded system","disposable syringe"],"c":0,"exp":"الـ generator نظام shielded وsterile وclosed."},
+{"cat":"mcq","n":57,"q":"The NRC limit for molybdenum breakthrough is:","opts":["10 µg/mL","0.15 kBq Mo-99 per MBq Tc-99m","1.5 kBq Mo-99 per MBq Tc-99m","0.015 kBq Mo-99 per MBq Tc-99m"],"c":1,"exp":"حد الـ NRC للـ molybdenum breakthrough هو 0.15 kBq Mo-99 لكل MBq Tc-99m."},
+{"cat":"mcq","n":58,"q":"The limit for aluminum breakthrough is:","opts":["no more than 10 µg/mL","no more than 1 µg/mL","no more than 100 µg/mL","0.15 kBq per MBq"],"c":0,"exp":"الـ aluminum breakthrough لازم ما يزيدش عن 10 µg/mL."},
+{"cat":"mcq","n":59,"q":"The radiochemical purity of the eluate is typically:","opts":["at least 50% pertechnetate","at least 70% pertechnetate","at least 90–95% pertechnetate","100% Mo-99"],"c":2,"exp":"الـ radiochemical purity عادةً لازم تكون على الأقل 90–95% pertechnetate."},
+{"cat":"mcq","n":60,"q":"Besides breakthrough and RCP, the eluate is checked for:","opts":["colour code only","weight","half-life only","pH and clarity (visual inspection)"],"c":3,"exp":"غير الـ breakthrough والـ RCP، بنفحص الـ pH والـ clarity (فحص بالنظر)."},
+{"cat":"mcq","n":61,"q":"Which results should be recorded?","opts":["Only failed tests","Only Mo-99 results","Only weekly results","Every elution and test result"],"c":3,"exp":"لازم نسجّل كل elution وكل نتيجة اختبار."},
+{"cat":"mcq","n":62,"q":"A cold kit contains:","opts":["ligand, stannous reducing agent and buffer","Mo-99, alumina and saline","pertechnetate, lead and tungsten","ligand only"],"c":0,"exp":"الـ cold kit فيه ligand وstannous reducing agent وbuffer."},
+{"cat":"mcq","n":63,"q":"Tc-99m pertechnetate is added to the kit under:","opts":["any conditions","aseptic conditions","negative pressure only","UV light"],"c":1,"exp":"الـ Tc-99m pertechnetate بيتضاف تحت aseptic conditions."},
+{"cat":"mcq","n":64,"q":"The label of the kit gives instructions on:","opts":["patient name and address","shielding thickness only","volume, activity, incubation time and temperature","waste category only"],"c":2,"exp":"الـ label بيحدد: الـ volume والـ activity ووقت ودرجة حرارة الـ incubation."},
+{"cat":"mcq","n":65,"q":"After preparation, the kit must be used:","opts":["within 10 half-lives","within the stated shelf life","at any time","only after a week"],"c":1,"exp":"بعد التحضير بنستخدم الـ kit في حدود الـ shelf life المكتوب."},
+{"cat":"mcq","n":66,"q":"The prepared vial is labelled with:","opts":["patient name only","the operator's dose only","no label is needed","name, activity, volume, date and time"],"c":3,"exp":"الـ vial بيتكتب عليه: الاسم والـ activity والـ volume والتاريخ والوقت."},
+{"cat":"mcq","n":67,"q":"RCP testing detects:","opts":["free pertechnetate and reduced hydrolyzed Tc-99m impurities","Mo-99 breakthrough only","aluminum ions only","pH changes only"],"c":0,"exp":"الـ RCP testing بيكشف عن free pertechnetate والـ reduced hydrolyzed Tc-99m impurities."},
+{"cat":"mcq","n":68,"q":"Methods used for RCP include:","opts":["ionization chamber and GM counter","TLD and OSL badges","ITLC, paper chromatography, sometimes HPLC","wipe test and survey meter"],"c":2,"exp":"الطرق المستخدمة: ITLC وpaper chromatography وأحيانًا HPLC."},
+{"cat":"mcq","n":69,"q":"In the RCP method, the strip is developed in a solvent and then:","opts":["weighed","heated","cut and counted","shielded and stored"],"c":2,"exp":"الـ strip بيتعمل له developing في solvent وبعدين بيتقطع ويتعد (cut and counted)."},
+{"cat":"mcq","n":70,"q":"RCP % equals:","opts":["(total counts ÷ counts of desired species) × 100","(counts of impurities × total counts) ÷ 100","counts of desired species − total counts","(counts of desired species ÷ total counts) × 100"],"c":3,"exp":"RCP % = (counts of desired species ÷ total counts) × 100."},
+{"cat":"mcq","n":71,"q":"If the purity is below the specified limit:","opts":["use it with a higher activity","do not use the product","use it for therapy only","use it after relabelling"],"c":1,"exp":"لو النقاء أقل من الحد المحدد، المنتج ما يُستخدمش (do not use)."},
+{"cat":"mcq","n":72,"q":"Tc-99m has a half-life of ______ and emits:","opts":["6 h; gamma 140 keV","110 min; positron 511 keV","13.2 h; gamma 159 keV","73 h; X-ray 70–80 keV"],"c":0,"exp":"Tc-99m: half-life 6 h وبيطلّع gamma 140 keV."},
+{"cat":"mcq","n":73,"q":"F-18 has a half-life of ______ and is used in:","opts":["6 h; bone imaging","68 min; PSMA PET","8 d; thyroid therapy","110 min; PET FDG oncology"],"c":3,"exp":"F-18: half-life 110 min وبيُستخدم في PET FDG oncology."},
+{"cat":"mcq","n":74,"q":"Ga-68 (half-life 68 min) is used for:","opts":["PSMA and DOTATATE PET","myocardial perfusion","thyroid therapy","labelled cells"],"c":0,"exp":"Ga-68 (half-life 68 min) بيُستخدم في PSMA وDOTATATE PET."},
+{"cat":"mcq","n":75,"q":"I-123 has a half-life of ______ and is used for:","opts":["6 h; bone imaging","13.2 h; thyroid and MIBG imaging","2.8 d; octreotide","73 h; myocardial perfusion"],"c":1,"exp":"I-123: half-life 13.2 h وبيُستخدم في thyroid وMIBG imaging."},
+{"cat":"mcq","n":76,"q":"In-111 has a half-life of ______ and is used for:","opts":["73 h; myocardial perfusion","8 d; thyroid therapy","2.8 d; octreotide and labelled cells","6.65 d; PRRT"],"c":2,"exp":"In-111: half-life 2.8 d وبيُستخدم في octreotide وlabelled cells."},
+{"cat":"mcq","n":77,"q":"Tl-201 has a half-life of ______ and is used for:","opts":["2.8 d; octreotide","73 h; myocardial perfusion","13.2 h; MIBG","110 min; FDG"],"c":1,"exp":"Tl-201: half-life 73 h وبيُستخدم في myocardial perfusion."},
+{"cat":"mcq","n":78,"q":"I-131 has a half-life of ______ and is used for:","opts":["13.2 h; thyroid imaging only","6.65 d; PSMA therapy","2.8 d; labelled cells","8 d; thyroid therapy and imaging"],"c":3,"exp":"I-131: half-life 8 d وبيُستخدم في thyroid therapy وimaging."},
+{"cat":"mcq","n":79,"q":"Lu-177 has a half-life of ______ and is used for:","opts":["8 d; thyroid therapy","73 h; myocardial perfusion","6.65 d; PRRT and PSMA therapy","68 min; PET"],"c":2,"exp":"Lu-177: half-life 6.65 d وبيُستخدم في PRRT وPSMA therapy."},
+{"cat":"mcq","n":80,"q":"Which radionuclide in the table has the SHORTEST half-life?","opts":["Ga-68","F-18","Tc-99m","I-123"],"c":0,"exp":"أقصر half-life في الجدول هو Ga-68 (68 min)."},
+{"cat":"mcq","n":81,"q":"Which radionuclide in the table has the LONGEST half-life?","opts":["Lu-177","In-111","Tl-201","I-131"],"c":3,"exp":"أطول half-life في الجدول هو I-131 (8 d)."},
+{"cat":"mcq","n":82,"q":"The gamma energy of I-131 listed in the table is:","opts":["140 keV","208 keV","364 keV","159 keV"],"c":2,"exp":"طاقة الـ gamma بتاعة I-131 في الجدول هي 364 keV."},
+{"cat":"mcq","n":83,"q":"The gamma energy of Lu-177 listed in the table is:","opts":["208 keV","364 keV","171 keV","140 keV"],"c":0,"exp":"طاقة الـ gamma بتاعة Lu-177 في الجدول هي 208 keV."},
+{"cat":"mcq","n":84,"q":"The first step in dose preparation is to:","opts":["draw up the dose","check the request: patient, study, prescribed activity","label the syringe","transport the syringe"],"c":1,"exp":"أول خطوة: نراجع الطلب (patient, study, prescribed activity)."},
+{"cat":"mcq","n":85,"q":"The dose is drawn up:","opts":["behind shielding using a shielded syringe","in the waiting room","without shielding","using bare hands"],"c":0,"exp":"الجرعة بتتسحب ورا shielding باستخدام shielded syringe."},
+{"cat":"mcq","n":86,"q":"After drawing up, the dose is:","opts":["injected immediately","stored without measurement","measured in the dose calibrator, with activity and time recorded","discarded"],"c":2,"exp":"بعد السحب نقيسها في الـ dose calibrator ونسجّل الـ activity والوقت."},
+{"cat":"mcq","n":87,"q":"The dose is adjusted for decay and for:","opts":["the operator's experience","patient factors (weight, age)","the room temperature","the vial's colour"],"c":1,"exp":"بنعدّل الجرعة حسب الـ decay وعوامل المريض (الوزن والعمر)."},
+{"cat":"mcq","n":88,"q":"The labelled syringe is transported in:","opts":["a plain tray","the technologist's pocket","an unshielded box","a shielded carrier"],"c":3,"exp":"الـ syringe بيتعمل له label وبيتنقل في shielded carrier."},
+{"cat":"mcq","n":89,"q":"Radiopharmaceuticals are parenteral products, therefore:","opts":["sterility is optional","sterility is essential","shielding is not needed","labelling is not needed"],"c":1,"exp":"الـ radiopharmaceuticals منتجات parenteral، فالتعقيم (sterility) أساسي."},
+{"cat":"mcq","n":90,"q":"Aseptic work is done in:","opts":["a fume hood","a waiting room","a laminar flow cabinet (ISO Class 5)","an open bench"],"c":2,"exp":"الشغل المعقّم بيتم في laminar flow cabinet (ISO Class 5)."},
+{"cat":"mcq","n":91,"q":"Vial septa are disinfected with:","opts":["alcohol","saline","lead","water only"],"c":0,"exp":"الـ vial septa بتتعقّم بالكحول (alcohol)."},
+{"cat":"mcq","n":92,"q":"Needles and syringes:","opts":["may be reused for the same patient","may be reused after alcohol","may be reused once","must never be reused"],"c":3,"exp":"الـ needles والـ syringes ما بتتعاد استخدامها أبدًا."},
+{"cat":"mcq","n":93,"q":"Expiry times must be observed for:","opts":["gloves only","survey meters","dosimeters","kits and multi-dose vials"],"c":3,"exp":"لازم نراعي مواعيد الانتهاء (expiry times) للـ kits والـ multi-dose vials."},
+{"cat":"mcq","n":94,"q":"Right patient means checking:","opts":["two identifiers","the patient's weight","the room number only","the technologist's name"],"c":0,"exp":"Right patient: التأكد باستخدام two identifiers."},
+{"cat":"mcq","n":95,"q":"Right activity means:","opts":["checking the room survey","checking the calibrator reading","checking the label colour","checking the shield thickness"],"c":1,"exp":"Right activity: بنتأكد من قراءة الـ calibrator."},
+{"cat":"mcq","n":96,"q":"Right route includes:","opts":["IV only","oral only","IV, oral or inhalation, and the right time","inhalation only"],"c":2,"exp":"Right route بيشمل IV أو oral أو inhalation، مع الوقت الصح."},
+{"cat":"mcq","n":97,"q":"Before administration, you must verify:","opts":["the patient's occupation","the patient's address","the patient's blood group","pregnancy and breastfeeding status"],"c":3,"exp":"قبل إعطاء الجرعة لازم نتأكد من حالة الحمل والرضاعة (pregnancy and breastfeeding)."},
+{"cat":"mcq","n":98,"q":"Which is one of the five rights?","opts":["Right radiopharmaceutical","Right technologist","Right room","Right camera"],"c":0,"exp":"Right radiopharmaceutical من الحقوق الخمسة."},
+{"cat":"mcq","n":99,"q":"F-18 FDG has a half-life of 110 min and is delivered from:","opts":["a Mo-99 generator","a cyclotron or radiopharmacy","a Ge-68 generator","a cold kit"],"c":1,"exp":"الـ F-18 FDG بيتوصّل من cyclotron أو radiopharmacy، والـ half-life بتاعه 110 min."},
+{"cat":"mcq","n":100,"q":"Ga-68 for PSMA and DOTATATE tracers comes from:","opts":["a Mo-99/Tc-99m generator","a cyclotron only","a Ge-68/Ga-68 generator","a cold kit"],"c":2,"exp":"الـ Ga-68 بيجي من Ge-68/Ga-68 generator وبيُستخدم لـ PSMA وDOTATATE."},
+{"cat":"mcq","n":101,"q":"The 511 keV photons of PET nuclides lead to:","opts":["lower shielding needs","higher shielding needs and finger doses","no finger doses","no need for monitoring"],"c":1,"exp":"فوتونات الـ 511 keV بتحتاج تدريع أكبر وبتزوّد جرعات الأصابع (finger doses)."},
+{"cat":"mcq","n":102,"q":"Automated dispensers:","opts":["increase staff exposure","replace the dose calibrator","reduce staff exposure","increase finger doses"],"c":2,"exp":"الـ automated dispensers بتقلّل تعرض الموظفين (staff exposure)."},
+{"cat":"mcq","n":103,"q":"The short half-life of PET nuclides makes ______ critical.","opts":["timing and logistics","shielding colour","label size","bench material"],"c":0,"exp":"الـ half-life القصير بيخلّي التوقيت واللوجستيات (timing and logistics) حاجة حرجة."},
+{"cat":"mcq","n":104,"q":"I-131 is used for:","opts":["myocardial perfusion","bone imaging only","PET imaging","thyroid cancer and hyperthyroidism"],"c":3,"exp":"الـ I-131 بيُستخدم في thyroid cancer وhyperthyroidism."},
+{"cat":"mcq","n":105,"q":"I-131 is volatile, so you should:","opts":["use an open bench","avoid labelling","skip shielding","use ventilation"],"c":3,"exp":"الـ I-131 volatile، فلازم نستخدم ventilation."},
+{"cat":"mcq","n":106,"q":"Lu-177 PSMA or DOTATATE is a:","opts":["beta and gamma emitter","pure positron emitter","pure X-ray emitter","stable isotope"],"c":0,"exp":"الـ Lu-177 (PSMA أو DOTATATE) بيطلّع beta وgamma."},
+{"cat":"mcq","n":107,"q":"Ra-223 is used for ______ and Y-90 for ______.","opts":["microspheres; bone metastases","thyroid cancer; PET","bone metastases; microspheres","PET; thyroid cancer"],"c":2,"exp":"Ra-223 لـ bone metastases، وY-90 لـ microspheres."},
+{"cat":"mcq","n":108,"q":"Higher therapeutic activities mean:","opts":["less shielding","stricter shielding and contamination control","no contamination control","no records"],"c":1,"exp":"الـ activities الأعلى معناها تدريع أشد ومراقبة تلوث أشد."},
+{"cat":"mcq","n":109,"q":"For therapy, the patient and family receive:","opts":["no instructions","verbal instructions only","written radiation-safety instructions","instructions for staff only"],"c":2,"exp":"المريض وأسرته بياخدوا تعليمات مكتوبة عن السلامة الإشعاعية."},
+{"cat":"mcq","n":110,"q":"PPE in the hot lab includes:","opts":["sandals and shorts","lab coat, disposable gloves (change often), safety glasses, closed shoes","a lead helmet only","no PPE"],"c":1,"exp":"الـ PPE: lab coat وgloves (تتغيّر كتير) وsafety glasses وحذاء مقفول."},
+{"cat":"mcq","n":111,"q":"The whole-body dosimeter (TLD or OSL badge) is worn:","opts":["on the dominant hand","at the ankle","inside the pocket","at chest level"],"c":3,"exp":"الـ whole-body dosimeter (TLD أو OSL badge) بيتلبس على مستوى الصدر."},
+{"cat":"mcq","n":112,"q":"The ring dosimeter is worn on:","opts":["the dominant hand, for extremity dose","the non-dominant wrist","the chest","the collar"],"c":0,"exp":"الـ ring dosimeter بيتلبس على اليد المسيطرة (dominant hand) لقياس جرعة الأطراف."},
+{"cat":"mcq","n":113,"q":"Which is forbidden in the hot lab?","opts":["Wearing gloves","Eating, drinking and applying cosmetics","Wearing a lab coat","Using tongs"],"c":1,"exp":"ممنوع الأكل والشرب ووضع المكياج في الـ hot lab."},
+{"cat":"mcq","n":114,"q":"When leaving the hot lab you should:","opts":["remove the dosimeter","skip monitoring","survey hands and clothing","keep the gloves on"],"c":2,"exp":"عند الخروج بنعمل survey لليدين والملابس."},
+{"cat":"mcq","n":115,"q":"A survey meter (GM counter) is used for:","opts":["surfaces, hands and floors","wipe-test counting only","dose calibrator QC only","generator elution"],"c":0,"exp":"الـ survey meter (GM counter) بيُستخدم للأسطح والأيدي والأرضيات."},
+{"cat":"mcq","n":116,"q":"Wipe tests are counted in:","opts":["a dose calibrator","a GM survey meter only","a fume hood","a well counter or gamma counter"],"c":3,"exp":"الـ wipe tests بتتعد في well counter أو gamma counter."},
+{"cat":"mcq","n":117,"q":"Survey of work areas is done ______ and wipe tests of the lab ______.","opts":["weekly; daily","daily; weekly","monthly; annually","annually; monthly"],"c":1,"exp":"الـ survey للأماكن بيكون يوميًا، والـ wipe tests أسبوعيًا."},
+{"cat":"mcq","n":118,"q":"Survey results are recorded and compared with:","opts":["action levels","the half-life","the shelf life","the label"],"c":0,"exp":"النتايج بتتسجّل وبتتقارن بـ action levels."},
+{"cat":"mcq","n":119,"q":"If limits are exceeded:","opts":["ignore the result","only record it","decontaminate and re-survey","close the lab permanently"],"c":2,"exp":"لو الحدود اتعدّت: نعمل decontamination ونعيد الـ survey."},
+{"cat":"mcq","n":120,"q":"The first action in a spill is to:","opts":["wipe it immediately with bare hands","leave the lab without telling anyone","pour water over it","warn others and keep people away from the area"],"c":3,"exp":"أول خطوة: تحذير الآخرين وإبعادهم عن المنطقة."},
+{"cat":"mcq","n":121,"q":"A liquid spill is covered with:","opts":["absorbent paper, without spreading it","dry cloth rubbed over it","lead sheets","plastic bags only"],"c":0,"exp":"السائل بيتغطى بـ absorbent paper من غير ما ننشره."},
+{"cat":"mcq","n":122,"q":"Cleaning is done:","opts":["from the inside outward","in a random pattern","from the outside inward, wearing gloves","without gloves"],"c":2,"exp":"ننضّف من الخارج للداخل (outside inward) مع لبس gloves."},
+{"cat":"mcq","n":123,"q":"After cleaning, you should:","opts":["return to work immediately","skip monitoring","keep contaminated clothing on","monitor staff and the area; remove contaminated clothing"],"c":3,"exp":"نراقب (monitor) الموظفين والمنطقة، ونشيل الملابس الملوثة."},
+{"cat":"mcq","n":124,"q":"A spill must be reported to:","opts":["the patient","the radiation safety officer, and documented","the cafeteria","no one"],"c":1,"exp":"بنبلّغ الـ radiation safety officer ونوثّق الحادثة."},
+{"cat":"mcq","n":125,"q":"Waste is segregated by:","opts":["colour only","weight only","the date of purchase","half-life, physical form and sharps"],"c":3,"exp":"النفايات بتتفصل حسب الـ half-life والشكل الفيزيائي والـ sharps."},
+{"cat":"mcq","n":126,"q":"Short-lived waste should decay in storage for at least:","opts":["1 half-life","2 half-lives","10 half-lives","5 half-lives"],"c":2,"exp":"النفايات قصيرة العمر بتتخزّن لتتحلل على الأقل 10 half-lives."},
+{"cat":"mcq","n":127,"q":"Before disposal as normal waste, the waste is surveyed to reach:","opts":["twice the background","background level","any level","action level"],"c":1,"exp":"قبل التخلص منها كنفايات عادية بنعمل survey لحد مستوى الـ background."},
+{"cat":"mcq","n":128,"q":"Before disposal, radiation labels should be:","opts":["removed or defaced","added","enlarged","left intact"],"c":0,"exp":"لازم نشيل أو نطمس (deface) علامات الإشعاع قبل التخلص."},
+{"cat":"mcq","n":129,"q":"Logs must be kept for:","opts":["staff holidays","patient meals","storage dates and survey results","parking permits"],"c":2,"exp":"بنحتفظ بسجلات (logs) لتواريخ التخزين ونتايج الـ survey."},
+{"cat":"mcq","n":130,"q":"On arrival, the package is checked for:","opts":["colour","weight only","price","damage or leakage"],"c":3,"exp":"عند الوصول بنفحص الطرد للتأكد من عدم وجود damage أو leakage."},
+{"cat":"mcq","n":131,"q":"The package surface is surveyed and the ______ is measured.","opts":["transport index","half-life","shelf life","calibration factor"],"c":0,"exp":"بنعمل survey لسطح الطرد ونقيس الـ transport index."},
+{"cat":"mcq","n":132,"q":"Package contents are verified against:","opts":["the patient list","the order, then the receipt is logged","the dosimeter reading","the survey log"],"c":1,"exp":"نتأكد من المحتويات مقابل الطلب (order) وبعدين نسجّل الاستلام."},
+{"cat":"mcq","n":133,"q":"Radioactive packages are stored in:","opts":["open shelves","shielded, locked, labelled containers","the waiting room","unlabelled boxes"],"c":1,"exp":"الطرود بتتخزّن في حاويات shielded ومقفولة ومعلّمة (labelled)."},
+{"cat":"mcq","n":134,"q":"Any package damage must be notified to:","opts":["the patient","the cafeteria","the supplier's driver only","the radiation safety officer"],"c":3,"exp":"أي تلف في الطرد بيتم إبلاغ الـ radiation safety officer بيه."},
+{"cat":"mcq","n":135,"q":"The international framework consists of:","opts":["IAEA safety standards and ICRP recommendations","ISO standards only","NRC rules only","hospital policy only"],"c":0,"exp":"الإطار الدولي: IAEA safety standards وتوصيات الـ ICRP."},
+{"cat":"mcq","n":136,"q":"A hot lab requires a license from:","opts":["the hospital cafeteria","the patient","the national regulator","the supplier"],"c":2,"exp":"الـ hot lab محتاج ترخيص (license) من الجهة الرقابية الوطنية."},
+{"cat":"mcq","n":137,"q":"In Egypt, the regulator is:","opts":["IAEA","ICRP","ENRRA","NRC"],"c":2,"exp":"في مصر الجهة هي ENRRA (Egyptian Nuclear and Radiological Regulatory Authority)."},
+{"cat":"mcq","n":138,"q":"The radiation safety officer oversees:","opts":["compliance and training","billing","catering","scheduling of leave"],"c":0,"exp":"الـ Radiation Safety Officer بيشرف على الالتزام (compliance) والتدريب."},
+{"cat":"mcq","n":139,"q":"Compliance is checked through:","opts":["patient surveys","one-time approval","no checks","periodic inspections and audits"],"c":3,"exp":"الالتزام بيتراجع عن طريق periodic inspections وaudits."},
+{"cat":"mcq","n":140,"q":"Which logs are kept for every source?","opts":["Parking logs","Receipt, inventory and disposal logs","Visitor logs only","Menu logs"],"c":1,"exp":"بنحتفظ بسجلات الاستلام والجرد والتخلص (receipt, inventory, disposal) لكل مصدر."},
+{"cat":"mcq","n":141,"q":"Which records belong to the generator and kits?","opts":["Dosimetry records","Generator elution and kit QC records","Training records","Spill reports"],"c":1,"exp":"سجلات الـ generator والـ kits هي generator elution وkit QC records."},
+{"cat":"mcq","n":142,"q":"Dose calibrator records include:","opts":["elution logs","spill reports","QC and calibration certificates","training records"],"c":2,"exp":"سجلات الـ dose calibrator بتشمل QC وcalibration certificates."},
+{"cat":"mcq","n":143,"q":"Personnel records include:","opts":["kit QC records","waste logs","package logs","dosimetry and training records"],"c":3,"exp":"سجلات الأفراد بتشمل dosimetry وtraining records."},
+{"cat":"mcq","n":144,"q":"Which reports must be written?","opts":["Incident, spill and corrective-action reports","Annual leave reports","Cafeteria reports","Sales reports"],"c":0,"exp":"بنكتب تقارير الحوادث والانسكاب والإجراءات التصحيحية (incident, spill, corrective-action reports)."},
+{"cat":"mcq","n":145,"q":"The hot lab is the control point for:","opts":["imaging reports","patient billing","radiation safety and product quality","staff scheduling"],"c":2,"exp":"الـ hot lab هو نقطة التحكم (control point) في السلامة الإشعاعية وجودة المنتج."},
+{"cat":"mcq","n":146,"q":"Always apply ALARA through:","opts":["time, distance, shielding","colour, size, weight","speed only","cost only"],"c":0,"exp":"بنطبّق ALARA عن طريق time وdistance وshielding."},
+{"cat":"mcq","n":147,"q":"QC of the calibrator, generator and kits:","opts":["is optional","protects every patient","is done once","is only for staff"],"c":1,"exp":"الـ QC للـ calibrator والـ generator والـ kits بيحمي كل مريض."},
+{"cat":"mcq","n":148,"q":"Which are mandatory according to the takeaways?","opts":["Only records","Only waste handling","None of them","Contamination control, waste handling and records"],"c":3,"exp":"التحكم في التلوث وإدارة النفايات وحفظ السجلات أمور إلزامية (mandatory)."},
+{"cat":"mcq","n":149,"q":"Which learning objective is listed?","opts":["Apply radiation protection principles (time, distance, shielding)","Operate a cyclotron","Perform MRI scanning","Prescribe chemotherapy"],"c":0,"exp":"من أهداف التعلم: تطبيق مبادئ الوقاية الإشعاعية (time, distance, shielding)."},
+{"cat":"mcq","n":150,"q":"The hot lab is organized by:","opts":["staff seniority","patient age","alphabetical order","activity level and the direction of work flow"],"c":3,"exp":"الـ hot lab بيتنظّم حسب مستوى النشاط (activity level) واتجاه سير العمل (work flow)."},
+{"cat":"mcq","n":151,"q":"The flow of work goes from:","opts":["dirty to clean and high to low activity","clean to dirty and low activity to high activity","dirty to clean and low to high activity","no defined direction"],"c":1,"exp":"الاتجاه من clean إلى dirty ومن low activity إلى high activity."},
+{"cat":"mcq","n":152,"q":"Which zones are separate?","opts":["Reception, cafeteria, parking and waiting","Imaging, reporting, archive and library","Receiving, storage, preparation, dispensing and waste","Injection, imaging and discharge only"],"c":2,"exp":"المناطق منفصلة: receiving وstorage وpreparation وdispensing وwaste."},
+{"cat":"mcq","n":153,"q":"Access to the hot lab is controlled so that only ______ enter.","opts":["all staff","authorized, trained staff","patients","visitors"],"c":1,"exp":"الدخول مقصور على الموظفين المصرّح لهم والمدرّبين فقط."},
+{"cat":"mcq","n":154,"q":"Every zone has defined:","opts":["uniform colours","visiting hours","equipment, shielding and monitoring","menu"],"c":2,"exp":"كل منطقة ليها equipment وshielding وmonitoring محددين."},
+{"cat":"mcq","n":155,"q":"Zone 1 of the floor plan is:","opts":["shielded storage and generator","preparation","dispensing and dose calibrator","receiving and unpacking"],"c":3,"exp":"المنطقة 1 في المخطط: Receiving and unpacking."},
+{"cat":"mcq","n":156,"q":"Zone 2 of the floor plan is:","opts":["shielded storage and generator","receiving and unpacking","preparation","waste storage and decay"],"c":0,"exp":"المنطقة 2: Shielded storage and generator."},
+{"cat":"mcq","n":157,"q":"Zone 3 of the floor plan (laminar flow, kits, QC) is:","opts":["dispensing","receiving","shielded storage","preparation"],"c":3,"exp":"المنطقة 3: Preparation (laminar flow, kits, QC)."},
+{"cat":"mcq","n":158,"q":"Zone 4 of the floor plan is:","opts":["dispensing and dose calibrator","preparation","receiving and unpacking","hot sink"],"c":0,"exp":"المنطقة 4: Dispensing and dose calibrator."},
+{"cat":"mcq","n":159,"q":"Which supporting area appears on the floor plan?","opts":["Cafeteria","Reporting room","Hot sink and decontamination","Patient waiting area"],"c":2,"exp":"من المناطق المساعدة في المخطط: Hot sink and decontamination."},
+{"cat":"mcq","n":160,"q":"Which areas are shown together with the four numbered zones?","opts":["Reception and library","Entrance and PPE area; survey and monitoring station; waste storage and decay","Parking and cafeteria","Imaging room and archive"],"c":1,"exp":"ظاهرين مع المناطق الأربعة: Entrance and PPE area وSurvey and monitoring station وWaste storage and decay."},
+{"cat":"mcq","n":161,"q":"A logical one-way flow reduces:","opts":["shielding thickness","dose calibrator readings","half-life","cross-contamination and staff movement"],"c":3,"exp":"الـ one-way flow بيقلّل الـ cross-contamination وحركة الموظفين."},
+{"cat":"mcq","n":162,"q":"High-activity items (generator, therapy doses) are placed in:","opts":["the entrance","the most shielded area","the waiting room","the least shielded area"],"c":1,"exp":"الأشياء عالية النشاط (generator, therapy doses) بتتحط في أكتر منطقة shielded."},
+{"cat":"mcq","n":163,"q":"Bench surfaces should be:","opts":["porous and uncovered","wooden","smooth, non-porous and covered with absorbent paper","carpeted"],"c":2,"exp":"أسطح الشغل: smooth وnon-porous ومغطّاة بـ absorbent paper."},
+{"cat":"mcq","n":164,"q":"Air pressure should be ______ relative to corridors, and exhaust should be ______.","opts":["negative; not recirculated","positive; recirculated","negative; recirculated","positive; not recirculated"],"c":0,"exp":"الضغط negative بالنسبة للممرات، والـ exhaust ما بيتعملّوش recirculation."},
+{"cat":"mcq","n":165,"q":"The design should provide adequate space for:","opts":["shielding, waste bins and emergency access","a cafeteria","waiting patients","parking"],"c":0,"exp":"التصميم لازم يوفّر مساحة كافية للـ shielding وwaste bins وemergency access."},
+{"cat":"mcq","n":166,"q":"Compliance, training and incident review are the role of the:","opts":["Medical physicist","Radiation Safety Officer","Nuclear medicine physician","Nuclear medicine technologist"],"c":1,"exp":"الـ Radiation Safety Officer مسؤول عن compliance وtraining وincident review."},
+{"cat":"mcq","n":167,"q":"Preparation, QC and dispensing are the role of the:","opts":["Radiation Safety Officer","nuclear medicine physician","medical physicist","radiopharmacist or senior technologist"],"c":3,"exp":"الـ radiopharmacist أو senior technologist مسؤول عن preparation وQC وdispensing."},
+{"cat":"mcq","n":168,"q":"Dose handling, injection and surveys are the role of the:","opts":["medical physicist","Radiation Safety Officer","nuclear medicine technologist","radiopharmacist"],"c":2,"exp":"الـ nuclear medicine technologist مسؤول عن dose handling وinjection وsurveys."},
+{"cat":"mcq","n":169,"q":"Calibration, shielding and dosimetry are the role of the:","opts":["medical physicist","nuclear medicine physician","technologist","Radiation Safety Officer"],"c":0,"exp":"الـ medical physicist مسؤول عن calibration وshielding وdosimetry."},
+{"cat":"mcq","n":170,"q":"Who authorizes protocols and the prescribed activity?","opts":["Medical physicist","Radiation Safety Officer","Nuclear medicine technologist","Nuclear medicine physician"],"c":3,"exp":"الـ nuclear medicine physician هو اللي بيصرّح بالـ protocols والـ prescribed activity."},
+{"cat":"mcq","n":171,"q":"In the morning, the first tasks are:","opts":["dispensing patient doses","waste disposal","dose calibrator constancy and background checks, and area survey","end-of-day surveys"],"c":2,"exp":"الصبح: dose calibrator constancy وbackground checks وarea survey."},
+{"cat":"mcq","n":172,"q":"After the morning checks the lab:","opts":["locks the storage","elutes the generator, tests the eluate, prepares kits and performs RCP","writes the waste log","returns generators"],"c":1,"exp":"بعدها: elute للـ generator واختبار الـ eluate وتحضير الـ kits وعمل RCP."},
+{"cat":"mcq","n":173,"q":"Patient doses are dispensed:","opts":["at random","only at the end of the day","according to the schedule","before QC"],"c":2,"exp":"الجرعات بتتصرف حسب الجدول (schedule)."},
+{"cat":"mcq","n":174,"q":"During the day the staff handle:","opts":["returns, residual syringes and waste","generator return only","annual calibration","licensing"],"c":0,"exp":"خلال اليوم بيتم التعامل مع الـ returns والـ residual syringes والنفايات."},
+{"cat":"mcq","n":175,"q":"At the end of the day:","opts":["generator elution","kit preparation","patient dispensing","surveys, wipe tests, waste log and secure storage"],"c":3,"exp":"آخر اليوم: surveys وwipe tests وwaste log وsecure storage."},
+{"cat":"mcq","n":176,"q":"Which component supplies Tc-99m by saline elution?","opts":["Fume hood","Generator in shielded cabinet","Dose calibrator","Hot sink"],"c":1,"exp":"الـ Generator in shielded cabinet بيوفّر Tc-99m عن طريق saline elution."},
+{"cat":"mcq","n":177,"q":"Which component is used for sterile preparation of kits and doses?","opts":["Fume hood","Survey meter","Laminar flow cabinet","Waste bins"],"c":2,"exp":"الـ Laminar flow cabinet للتحضير المعقّم للـ kits والجرعات."},
+{"cat":"mcq","n":178,"q":"Which component is used for handling volatile radioiodine?","opts":["Fume hood","Laminar flow cabinet","Dose calibrator","Wipe counter"],"c":0,"exp":"الـ Fume hood للتعامل مع radioiodine المتطاير (volatile)."},
+{"cat":"mcq","n":179,"q":"Which component measures activity before injection?","opts":["Survey meter","Syringe shield","Spill kit","Dose calibrator"],"c":3,"exp":"الـ Dose calibrator بيقيس النشاط قبل الحقن."},
+{"cat":"mcq","n":180,"q":"Which components reduce hand and body exposure?","opts":["Waste bins","Syringe and vial shields","Hot sink","Fume hood"],"c":1,"exp":"الـ Syringe and vial shields بتقلّل تعرض اليد والجسم."},
+{"cat":"mcq","n":181,"q":"Which components detect contamination and package dose rate?","opts":["Dose calibrator","Laminar flow cabinet","Generator","Survey meter and wipe counter"],"c":3,"exp":"الـ Survey meter and wipe counter بيكشفوا التلوث ومعدل جرعة الطرد."},
+{"cat":"mcq","n":182,"q":"Which components segregate and hold radioactive waste?","opts":["Waste bins and decay store","Hot sink, spill kit, signage","Syringe and vial shields","Dose calibrator"],"c":0,"exp":"الـ Waste bins and decay store بيفصلوا النفايات المشعة ويحتفظوا بيها."},
+{"cat":"mcq","n":183,"q":"Which components serve decontamination and emergency response?","opts":["Waste bins and decay store","Survey meter and wipe counter","Hot sink, spill kit, signage","Laminar flow cabinet"],"c":2,"exp":"الـ Hot sink وspill kit وsignage للـ decontamination والاستجابة للطوارئ."},
+{"cat":"mcq","n":184,"q":"The shielded generator is housed in:","opts":["an open corridor","a lead-lined cabinet or on a dedicated bench","the waiting room","a fume hood only"],"c":1,"exp":"الـ generator بيتحط في lead-lined cabinet أو على bench مخصص."},
+{"cat":"mcq","n":185,"q":"Elution is done using:","opts":["an unshielded vial only","a cold kit","a survey meter","a shielded saline vial and an evacuated collection vial"],"c":3,"exp":"الـ elution بيتم بـ shielded saline vial وevacuated collection vial."},
+{"cat":"mcq","n":186,"q":"The eluate vial is kept in:","opts":["a lead pot","a plastic tray","an open rack","a waste bin"],"c":0,"exp":"الـ eluate vial بيتحفظ في lead pot."},
+{"cat":"mcq","n":187,"q":"The elution log records:","opts":["patient names only","staff names only","date, time, volume and activity","kit prices"],"c":2,"exp":"الـ elution log بيسجّل التاريخ والوقت والـ volume والـ activity."},
+{"cat":"mcq","n":188,"q":"Spent generators are:","opts":["discarded as normal waste","returned to the supplier","stored forever","opened and emptied"],"c":1,"exp":"الـ generators المستهلكة بترجع للمورّد (supplier)."},
+{"cat":"mcq","n":189,"q":"The laminar flow cabinet (ISO Class 5) is used for:","opts":["volatile materials","waste storage","sterile kit preparation","package receiving"],"c":2,"exp":"الـ laminar flow cabinet (ISO Class 5) للتحضير المعقّم للـ kits."},
+{"cat":"mcq","n":190,"q":"The fume hood is used for:","opts":["volatile materials such as I-131 and I-123","sterile kit preparation","dose calibrator QC","generator storage"],"c":0,"exp":"الـ fume hood للمواد المتطايرة زي I-131 وI-123."},
+{"cat":"mcq","n":191,"q":"The cabinets use ______ air.","opts":["unfiltered","HEPA-filtered","recirculated unfiltered","humidified"],"c":1,"exp":"الكابينات بتستخدم هواء HEPA-filtered."},
+{"cat":"mcq","n":192,"q":"Cabinets should be:","opts":["checked once at purchase","never checked","checked only after spills","checked and certified regularly"],"c":3,"exp":"الكابينات بتتفحص وتتعمل لها certification بانتظام."},
+{"cat":"mcq","n":193,"q":"Inside the cabinet you should:","opts":["fill the cabinet with items","work with minimal items and keep the airflow path clear","block the airflow","store waste"],"c":1,"exp":"نشتغل بأقل عدد من الأدوات ونسيب مسار الهواء (airflow path) فاضي."},
+{"cat":"mcq","n":194,"q":"A laminar flow cabinet should NOT be used for:","opts":["kit preparation","sterile dose preparation","volatile iodine work","ISO Class 5 work"],"c":2,"exp":"ما نستخدمش laminar flow cabinet في شغل الـ volatile iodine."},
+{"cat":"mcq","n":195,"q":"The dose calibrator is placed:","opts":["in a shielded, low-background spot near dispensing","near the entrance","in the waste room","in the waiting room"],"c":0,"exp":"الـ dose calibrator بيتحط في مكان shielded وlow-background قريب من الـ dispensing."},
+{"cat":"mcq","n":196,"q":"Syringe shields are made of:","opts":["plastic only","glass only","paper","tungsten or lead, with a viewing window"],"c":3,"exp":"الـ syringe shields من tungsten أو lead ومعاها viewing window."},
+{"cat":"mcq","n":197,"q":"Vial shields and transport pots are made of:","opts":["tungsten only","acrylic","lead","glass"],"c":2,"exp":"الـ vial shields والـ transport pots بتتعمل من lead."},
+{"cat":"mcq","n":198,"q":"The L-block with lead glass protects:","opts":["the hands only","the face and trunk","the feet","the dose calibrator"],"c":1,"exp":"الـ L-block مع lead glass بيحمي الوش والجذع (face and trunk)."},
+{"cat":"mcq","n":199,"q":"Remote tools for vials include:","opts":["survey meters","wipe counters","badges","tongs and forceps"],"c":3,"exp":"الأدوات عن بُعد للـ vials هي tongs وforceps."},
+{"cat":"mcq","n":200,"q":"The survey meter (GM or ionization chamber) is used for:","opts":["surfaces and packages","wipe test counting","RCP counting","elution"],"c":0,"exp":"الـ survey meter (GM أو ionization chamber) للأسطح والطرود."},
+{"cat":"mcq","n":201,"q":"A well or gamma counter is used for:","opts":["wipe tests and RCP strips","package surveys","personal monitoring","shielding"],"c":0,"exp":"الـ well أو gamma counter لعدّ الـ wipe tests وRCP strips."},
+{"cat":"mcq","n":202,"q":"The hand and foot contamination monitor is located:","opts":["at the entrance","in the waste room","in the generator cabinet","at the exit"],"c":3,"exp":"الـ hand and foot contamination monitor بيكون عند المخرج (exit)."},
+{"cat":"mcq","n":203,"q":"Personal dosimeters are:","opts":["ring only","whole body only","whole body and ring","wipe pads"],"c":2,"exp":"الـ personal dosimeters نوعين: whole body وring."},
+{"cat":"mcq","n":204,"q":"Monitoring instruments need:","opts":["weekly calibration","annual calibration and daily battery and source check","no calibration","calibration at purchase only"],"c":1,"exp":"الأجهزة محتاجة calibration سنوي وفحص يومي للبطارية والمصدر."},
+{"cat":"mcq","n":205,"q":"Shielded waste bins separate:","opts":["solid, sharps and liquid waste","paper and plastic only","clean and dirty linen","food and drink"],"c":0,"exp":"الـ waste bins المحمية بتفصل solid وsharps وliquid waste."},
+{"cat":"mcq","n":206,"q":"The decay-in-storage area has:","opts":["no records","patient files","kits","dates and survey logs"],"c":3,"exp":"منطقة الـ decay-in-storage فيها التواريخ وسجلات الـ survey."},
+{"cat":"mcq","n":207,"q":"The dedicated hot sink is used for:","opts":["hand drying","decontamination and approved disposal","washing food containers","storing waste"],"c":1,"exp":"الـ hot sink المخصص للـ decontamination والتخلص المعتمد."},
+{"cat":"mcq","n":208,"q":"Ventilation should have:","opts":["unfiltered exhaust","no pressure monitoring","filtered exhaust and monitored pressure","open windows"],"c":2,"exp":"التهوية فيها filtered exhaust وضغط متراقب (monitored pressure)."},
+{"cat":"mcq","n":209,"q":"The waste room is:","opts":["unlocked","secured and labelled with the radiation symbol","unlabelled","public"],"c":1,"exp":"غرفة النفايات مقفولة وعليها رمز الإشعاع."},
+{"cat":"mcq","n":210,"q":"At the door you should find:","opts":["radiation trefoil signs and \"Authorized Personnel Only\"","a menu","an advertisement","a visitor list"],"c":0,"exp":"على الباب: علامات radiation trefoil وعبارة \"Authorized Personnel Only\"."},
+{"cat":"mcq","n":211,"q":"Labels must be on:","opts":["vials only","bins only","storage only","every vial, syringe, waste bin and storage"],"c":3,"exp":"الـ labels لازم تكون على كل vial وsyringe وwaste bin ومكان تخزين."},
+{"cat":"mcq","n":212,"q":"The spill kit contains:","opts":["syringes and kits","dosimeters","absorbent pads, gloves, bags, tape and signs","generators"],"c":2,"exp":"الـ spill kit فيه absorbent pads وgloves وbags وtape وsigns."},
+{"cat":"mcq","n":213,"q":"Which emergency equipment is listed?","opts":["A cyclotron","Eyewash, emergency shower and first-aid kit","An MRI scanner","A CT scanner"],"c":1,"exp":"معدات الطوارئ: eyewash وemergency shower وfirst-aid kit."},
+{"cat":"mcq","n":214,"q":"What should be posted in the hot lab?","opts":["Staff holiday list","Cafeteria menu","Emergency contact list and spill procedure","Patient list"],"c":2,"exp":"بيتعلّق في المعمل قائمة جهات اتصال الطوارئ وإجراء التعامل مع الـ spill."},
+{"cat":"mcq","n":215,"q":"The hot lab is organized by:","opts":["staff names","patient numbers","equipment colour","zone and activity level, with a one-way flow"],"c":3,"exp":"الـ hot lab متنظّم حسب المنطقة ومستوى النشاط مع one-way flow."},
+{"cat":"mcq","n":216,"q":"Each component serves:","opts":["a specific safety or quality purpose","no particular purpose","decorative purposes","billing purposes"],"c":0,"exp":"كل مكوّن ليه غرض محدد يخص السلامة أو الجودة."},
+{"cat":"mcq","n":217,"q":"Which factors protect staff and patients?","opts":["Only shielding","Shielding, ventilation, monitoring and signage","Only signage","Only ventilation"],"c":1,"exp":"الـ shielding والـ ventilation والـ monitoring والـ signage بيحموا الموظفين والمرضى."},
+{"cat":"mcq","n":218,"q":"What keeps the lab safe and compliant?","opts":["Clear roles and daily routines","Random tasks","No routine","Single-person work"],"c":0,"exp":"الأدوار الواضحة والروتين اليومي بيخلّوا المعمل آمن وملتزم."}
+];
+const ORDER=ALL_ORDER.filter(k=>ALL.some(q=>q.cat===k));
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+let curCat='all', questions=[], answered=0, score=0, wrong=0;
+
+function pool(){return ALL.filter(q=>curCat==='all'||q.cat===curCat);}
+function refreshCount(){document.getElementById('qCount').textContent=pool().length;}
+function selCat(cat,btn){
+  curCat=cat;
+  document.querySelectorAll('#catGroup .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');refreshCount();
+}
+function startQuiz(){
+  questions=pool().map((q,k)=>({q,k})).sort((a,b)=>{
+    const d=ORDER.indexOf(a.q.cat)-ORDER.indexOf(b.q.cat);
+    return d||a.k-b.k;
+  }).map(x=>x.q);
+  answered=0;score=0;wrong=0;
+  document.getElementById('startScreen').style.display='none';
+  document.getElementById('resultsBox').style.display='none';
+  document.getElementById('quizWrapper').style.display='block';
+  document.getElementById('stickyBar').style.display='block';
+  window.scrollTo(0,0);
+  updateSticky();renderCards();
+}
+function mkHdr(txt){
+  const d=document.createElement('div');d.className='sec-hdr';
+  d.innerHTML='<div class="line"></div><div class="lbl">'+txt+'</div><div class="line r"></div>';
+  return d;
+}
+function renderCards(){
+  const c=document.getElementById('cardsContainer');c.innerHTML='';
+  let last=null;
+  questions.forEach((q,i)=>{
+    if(q.cat!==last){c.appendChild(mkHdr(CATS[q.cat]));last=q.cat;}
+    const card=document.createElement('div');
+    card.className='q-card';card.id='card-'+i;
+    card.style.animationDelay=Math.min(i*.018,.5)+'s';
+    const oh=q.opts.map((o,li)=>'<button class="opt" data-orig="'+li+'" data-letter="'+L[li]+'" onclick="checkAns('+i+','+li+','+q.c+')">'+esc(o)+'</button>').join('');
+    card.innerHTML='<div class="q-header"><div class="q-num">'+PFX[q.cat]+q.n+'</div><div class="cat-tag">'+CATS[q.cat]+'</div><div class="type-tag">'+TYPELBL[q.cat]+'</div></div><div class="q-text">'+esc(q.q)+'</div>'+(q.img?'<img class="q-img" src="'+q.img+'" alt="">':'')+'<div class="opts" id="opts-'+i+'">'+oh+'</div><div class="q-feedback" id="fb-'+i+'"></div>';
+    c.appendChild(card);
+  });
+  document.getElementById('submitBtn').disabled=true;
+}
+function checkAns(qi,chosen,correct){
+  const od=document.getElementById('opts-'+qi);
+  if(od.querySelector('.correct,.wrong'))return;
+  const ok=chosen===correct;
+  Array.from(od.querySelectorAll('.opt')).forEach(b=>{
+    b.disabled=true;
+    if(+b.dataset.orig===correct)b.classList.add('correct');
+    else if(+b.dataset.orig===chosen&&!ok)b.classList.add('wrong');
+  });
+  const fb=document.getElementById('fb-'+qi);
+  fb.style.display='block';fb.className='q-feedback '+(ok?'correct':'wrong');
+  fb.dir='auto';fb.textContent=(ok?'✅ صح! ':'❌ غلط. ')+questions[qi].exp;
+  document.getElementById('card-'+qi).classList.add(ok?'answered-correct':'answered-wrong');
+  if(ok)score++;else wrong++;
+  answered++;updateSticky();
+  if(answered===questions.length){
+    document.getElementById('submitBtn').disabled=false;
+    setTimeout(()=>document.getElementById('submitBtn').scrollIntoView({behavior:'smooth',block:'center'}),400);
+  }
+}
+function updateSticky(){
+  const t=questions.length,pct=answered>0?Math.round(score/answered*100):0;
+  document.getElementById('sNum').textContent=answered+'/'+t+' أجبت';
+  document.getElementById('sC').textContent='✅ '+score;
+  document.getElementById('sW').textContent='❌ '+wrong;
+  document.getElementById('sP').textContent='📊 '+pct+'%';
+  document.getElementById('sFill').style.width=(t>0?Math.round(answered/t*100):0)+'%';
+}
+function showResults(){
+  const t=questions.length,pct=Math.round(score/t*100);
+  document.getElementById('rScore').textContent=score;
+  document.getElementById('rTotal').textContent=t;
+  document.getElementById('rC').textContent=score;
+  document.getElementById('rW').textContent=wrong;
+  document.getElementById('rP').textContent=pct+'%';
+  document.getElementById('ringFg').style.strokeDashoffset=402;
+  setTimeout(()=>{document.getElementById('ringFg').style.strokeDashoffset=402-(402*pct/100);},100);
+  document.getElementById('rMsg').textContent=pct>=90?'🌟 Excellent! أنت متقن!':pct>=75?'👏 Very Good! مجهود رائع!':pct>=60?'👍 Good! راجع الغلط!':'📚 تحتاج مراجعة — إنت قادر!';
+  const rev=document.getElementById('reviewDiv');rev.innerHTML='<h3>📋 مراجعة الإجابات الغلط</h3>';
+  let hw=false;
+  questions.forEach((q,i)=>{
+    const bad=document.querySelector('#opts-'+i+' .opt.wrong');
+    if(!bad)return;
+    hw=true;
+    const d=document.createElement('div');d.className='rev-item wrong';
+    d.innerHTML='<div class="rt">'+PFX[q.cat]+q.n+') '+esc(q.q)+'</div><div>❌ '+esc(bad.textContent)+'</div><div>✅ '+esc(q.opts[q.c])+'</div><div class="exp" dir="auto">'+esc(q.exp)+'</div>';
+    rev.appendChild(d);
+  });
+  if(!hw)rev.innerHTML+='<p style="color:#10b981;font-weight:700">🎉 مفيش أي إجابة غلط!</p>';
+  const rb=document.getElementById('resultsBox');
+  rb.style.display='block';
+  rb.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function goHome(){
+  document.getElementById('quizWrapper').style.display='none';
+  document.getElementById('stickyBar').style.display='none';
+  document.getElementById('resultsBox').style.display='none';
+  document.getElementById('startScreen').style.display='block';
+  window.scrollTo(0,0);
+}
+(function init(){
+  const g=document.getElementById('catGroup');
+  const mk=(label,cat,active)=>{
+    const b=document.createElement('button');
+    b.className='filter-btn'+(active?' active':'');
+    b.textContent=label;
+    b.onclick=function(){selCat(cat,b);};
+    g.appendChild(b);
+  };
+  mk('الكل','all',true);
+  ORDER.forEach(k=>mk(CATS[k],k,false));
+  refreshCount();
+})();
+</script>
+</body>
+</html>
